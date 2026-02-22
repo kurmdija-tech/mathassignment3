@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Computational Methods Calculator</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Computational Methods Calculator</h1>
+      <p>Enter your own inputs and generate full step-by-step worked solutions.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-panel="p_taylor">Taylor Series</button>
+      <button class="tab" data-panel="p_linear">Linear Systems</button>
+      <button class="tab" data-panel="p_nonlinear">Nonlinear Equations</button>
+      <button class="tab" data-panel="p_interp">Interpolation</button>
+      <button class="tab" data-panel="p_proofs">Proofs</button>
+    </nav>
+
+   
+    <section class="panel active" id="p_taylor">
+      <div class="panel-head">
+        <h2>Taylor Series Expansion</h2>
+        <p class="note">You can type: <code>ln(1+x)</code>, <code>sin(x)</code>, <code>cos(x)</code>, <code>exp(x)</code>, <code>x^3-2x+1</code>.</p>
+      </div>
+
+      <div class="theory">
+        <h3>Theory</h3>
+        <div class="mono">
+          Taylor: \( f(x)=\sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(x-a)^n \)<br/>
+          Maclaurin (a=0): \( f(x)=\sum_{n=0}^{\infty}\frac{f^{(n)}(0)}{n!}x^n \)<br/>
+          Remainder: \( R_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}(x-a)^{n+1} \)
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Inputs</h3>
+
+          <label>Series type</label>
+          <select id="t_type">
+            <option value="taylor" selected>Taylor (center a)</option>
+            <option value="maclaurin">Maclaurin (a = 0)</option>
+          </select>
+
+          <label>Function f(x)</label>
+          <input id="t_fx" value="ln(1+x)" />
+
+          <div class="row">
+            <div>
+              <label>Center a</label>
+              <input id="t_a" type="number" value="0" step="0.01"/>
+            </div>
+            <div>
+              <label>Evaluate at x</label>
+              <input id="t_x" type="number" value="0.3" step="0.01"/>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Order n</label>
+              <input id="t_n" type="number" value="5" min="0" max="20"/>
+            </div>
+            <div>
+              <label>Step h (derivatives)</label>
+              <input id="t_h" type="number" value="0.0001" step="0.0001"/>
+            </div>
+          </div>
+
+          <button class="btn" id="t_run">Compute</button>
+        </div>
+
+        <div class="card">
+          <h3>Worked Solution</h3>
+          <div id="t_out" class="out">Enter values and click Compute.</div>
+        </div>
+      </div>
+    </section>
+
+   
+    <section class="panel" id="p_linear">
+      <div class="panel-head">
+        <h2>Numerical Solution of Linear Systems</h2>
+        <p class="note">Enter matrix \(A\) and vector \(b\), then choose Jacobi or Gauss-Seidel. Output shows dominance check, rearranged formulas, and iterations.</p>
+      </div>
+
+      <div class="theory">
+        <h3>What is vector \(b\)?</h3>
+        <div class="mono">
+          In \(A\mathbf{x}=\mathbf{b}\), the vector \(\mathbf{b}\) is the column of constants on the right-hand side.
+          Each equation contributes one number to \(\mathbf{b}\). Example: \(10x_1-2x_2-x_3=5\) ⇒ the first entry of \(b\) is 5.
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Inputs</h3>
+
+          <label>Method</label>
+          <select id="l_method">
+            <option value="jacobi" selected>Jacobi</option>
+            <option value="gs">Gauss-Seidel</option>
+          </select>
+
+          <label>Matrix A (rows, space-separated)</label>
+          <textarea id="l_A" rows="6">10 -2 -1 0
+-2 12 -3 -1
+-1 -3 15 -2
+0 0 -1 8</textarea>
+
+          <label>Vector b (one per line)</label>
+          <textarea id="l_b" rows="4">5
+0
+10
+3</textarea>
+
+          <label>Initial guess x(0) (comma-separated)</label>
+          <input id="l_x0" value="0,0,0,0"/>
+
+          <div class="row">
+            <div>
+              <label>Iterations</label>
+              <input id="l_iters" type="number" value="4" min="1" max="200"/>
+            </div>
+            <div>
+              <label>Tolerance (optional)</label>
+              <input id="l_tol" type="number" value="0" step="1e-8"/>
+            </div>
+          </div>
+
+          <button class="btn" id="l_run">Compute</button>
+        </div>
+
+        <div class="card">
+          <h3>Worked Solution</h3>
+          <div id="l_out" class="out">Enter values and click Compute.</div>
+        </div>
+      </div>
+    </section>
+
+ 
+    <section class="panel" id="p_nonlinear">
+      <div class="panel-head">
+        <h2>Numerical Solution of Nonlinear Equations</h2>
+        <p class="note">Solve \(f(x)=0\) using Newton’s Method with \(p_n\) notation and a full iteration table.</p>
+      </div>
+
+      <div class="theory">
+        <h3>Theory</h3>
+        <div class="mono">
+          Newton’s Method: \(p_{n}=p_{n-1}-\dfrac{f(p_{n-1})}{f'(p_{n-1})}\)
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Inputs</h3>
+
+          <label>Function f(x)</label>
+          <input id="r_fx" value="cos(x)-x" />
+
+          <div class="row">
+            <div>
+              <label>Initial guess \(p_0\)</label>
+              <input id="r_p0" type="number" value="0.785398" step="0.000001"/>
+            </div>
+            <div>
+              <label>h (derivative step)</label>
+              <input id="r_h" type="number" value="0.0001" step="0.0001"/>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Tolerance</label>
+              <input id="r_tol" type="number" value="1e-8" step="1e-8"/>
+            </div>
+            <div>
+              <label>Max Iterations</label>
+              <input id="r_max" type="number" value="10" min="1" max="200"/>
+            </div>
+          </div>
+
+          <button class="btn" id="r_run">Compute</button>
+        </div>
+
+        <div class="card">
+          <h3>Worked Solution</h3>
+          <div id="r_out" class="out">Enter values and click Compute.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="p_interp">
+      <div class="panel-head">
+        <h2>Polynomial Interpolation (Lagrange)</h2>
+        <p class="note">Enter points and evaluate at a chosen x. Output shows each basis polynomial step-by-step.</p>
+      </div>
+
+      <div class="theory">
+        <h3>Theory</h3>
+        <div class="mono">
+          \(P(x)=\sum_{i=0}^{n} y_i L_i(x)\), where \(L_i(x)=\prod_{j\ne i}\frac{x-x_j}{x_i-x_j}\).
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Inputs</h3>
+
+          <label>Points (one per line: x,y)</label>
+          <textarea id="i_pts" rows="8">0,1
+1,3
+2,2</textarea>
+
+          <label>Evaluate at x</label>
+          <input id="i_x" type="number" value="1.5" step="0.01"/>
+
+          <button class="btn" id="i_run">Compute</button>
+        </div>
+
+        <div class="card">
+          <h3>Worked Solution</h3>
+          <div id="i_out" class="out">Enter values and click Compute.</div>
+        </div>
+      </div>
+    </section>
+
+   
+    <section class="panel" id="p_proofs">
+      <div class="panel-head">
+        <h2>Proof Builder (Templates)</h2>
+        <p class="note">Generates structured proof write-ups for common proof types.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Inputs</h3>
+          <label>Select template</label>
+          <select id="p_pick">
+            <option value="induction_sum">Induction: 1+2+…+n</option>
+            <option value="even_square">Direct: even ⇒ square even</option>
+            <option value="sqrt2">Contradiction: √2 irrational</option>
+          </select>
+          <button class="btn" id="p_run">Generate</button>
+        </div>
+
+        <div class="card">
+          <h3>Output</h3>
+          <div id="p_out" class="out">Choose a template and click Generate.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Computational Methods</p>
+  </footer>
+
+  <script src="app.js"></script>
+
+ 
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</body>
+</html>
+
+
+
